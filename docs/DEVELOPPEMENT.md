@@ -33,14 +33,16 @@ flutter run -d windows
 
 ## Logo
 
-sPhone fait partie de la marque **sPack**, avec [sDash](https://github.com/ShinezeoGame/sDash)
-et [sDrop](https://github.com/ShinezeoGame/sDrop) : même carré orange, même trait clair, un
+sPhone fait partie de la marque **sPack**, avec [sDash](https://github.com/ShinezeoGame/sDash),
+[sDrop](https://github.com/ShinezeoGame/sDrop), [sPing](https://github.com/ShinezeoGame/sPing),
+[sWatt](https://github.com/ShinezeoGame/sWatt), [sCam](https://github.com/ShinezeoGame/sCam) et
+[sBackup](https://github.com/ShinezeoGame/sBackup) : même carré orange, même trait clair, un
 dessin centré propre à chaque application (ici un téléphone), et le même point ambre posé
 dans l'angle en haut à droite.
 
-![La marque sPack : le S, sDash, sPhone et sDrop](logo/presentation.jpg)
+![La marque sPack : le S et les logos de sDash, sPhone, sDrop, sPing, sWatt, sCam et sBackup](logo/presentation.jpg)
 
-`tools/logo/generer_logo.py` produit les SVG de `docs/logo`, `tools/logo/exporter.py` les PNG
+`tools/logo/generer_logo.py`, identique dans tous les dépôts de sPack, produit les SVG de `docs/logo`, `tools/logo/exporter.py` les PNG
 et l'icône Windows.
 
 ## Licences
