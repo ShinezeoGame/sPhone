@@ -60,13 +60,6 @@ class SettingsPage extends StatelessWidget {
                   onChanged: (v) => set(s.copyWith(autoStart: v)),
                 ),
               ),
-              SettingRow(
-                title: 'Réduire sPhone pendant l\'affichage',
-                trailing: AppSwitch(
-                  value: s.minimize,
-                  onChanged: (v) => set(s.copyWith(minimize: v)),
-                ),
-              ),
             ],
           ),
         ),

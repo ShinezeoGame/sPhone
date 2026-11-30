@@ -65,7 +65,6 @@ class Settings {
     this.lockOnClose = false,
     this.alwaysOnTop = false,
     this.autoStart = true,
-    this.minimize = true,
     this.wifi = const [],
   });
 
@@ -90,9 +89,6 @@ class Settings {
   /// Afficher l'écran dès qu'un téléphone est connecté.
   final bool autoStart;
 
-  /// Réduire sPhone dans la barre des tâches pendant l'affichage.
-  final bool minimize;
-
   /// Téléphones déjà reliés en Wi-Fi.
   final List<WifiAddress> wifi;
 
@@ -106,7 +102,6 @@ class Settings {
     bool? lockOnClose,
     bool? alwaysOnTop,
     bool? autoStart,
-    bool? minimize,
     List<WifiAddress>? wifi,
   }) => Settings(
     theme: theme ?? this.theme,
@@ -118,7 +113,6 @@ class Settings {
     lockOnClose: lockOnClose ?? this.lockOnClose,
     alwaysOnTop: alwaysOnTop ?? this.alwaysOnTop,
     autoStart: autoStart ?? this.autoStart,
-    minimize: minimize ?? this.minimize,
     wifi: wifi ?? this.wifi,
   );
 }
@@ -155,7 +149,6 @@ class SettingsStore {
       lockOnClose: prefs.getBool('lockOnClose') ?? d.lockOnClose,
       alwaysOnTop: prefs.getBool('alwaysOnTop') ?? d.alwaysOnTop,
       autoStart: prefs.getBool('autoStart') ?? d.autoStart,
-      minimize: prefs.getBool('minimize') ?? d.minimize,
       wifi: wifi,
     );
   }
@@ -171,7 +164,6 @@ class SettingsStore {
     await prefs.setBool('lockOnClose', s.lockOnClose);
     await prefs.setBool('alwaysOnTop', s.alwaysOnTop);
     await prefs.setBool('autoStart', s.autoStart);
-    await prefs.setBool('minimize', s.minimize);
     await prefs.setString('wifi', jsonEncode([for (final w in s.wifi) w.toJson()]));
   }
 }

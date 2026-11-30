@@ -50,8 +50,9 @@ téléphones et s'y reconnecte au lancement. Même la première connexion peut s
 câble, avec le débogage sans fil d'Android.
 
 ### 🪟 Une fenêtre à votre mesure
-Quatre tailles, étirable à la souris sans déformer l'image, et toujours au premier plan si
-vous le souhaitez.
+Une seule fenêtre à l'écran : pendant l'affichage, sPhone s'efface et ne laisse que le
+téléphone. Quatre tailles, étirable à la souris sans déformer l'image, et toujours au premier
+plan si vous le souhaitez.
 
 ### 📸 Captures et fichiers
 Une capture d'écran du téléphone en un clic, rangée dans vos Images. Glissez un fichier

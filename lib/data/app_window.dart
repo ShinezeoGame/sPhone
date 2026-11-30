@@ -5,8 +5,9 @@ import 'package:window_manager/window_manager.dart';
 
 /// Ce que l'application demande à sa fenêtre.
 abstract class AppWindow {
-  /// Réduit sPhone dans la barre des tâches (pendant que le téléphone est affiché).
-  Future<void> minimize();
+  /// Cache sPhone, barre des tâches comprise, pendant que le téléphone est affiché : il ne
+  /// reste à l'écran qu'une seule fenêtre, celle du téléphone.
+  Future<void> hide();
 
   /// Fait réapparaître sPhone au premier plan.
   Future<void> restore();
@@ -20,7 +21,7 @@ class NoWindow implements AppWindow {
   const NoWindow();
 
   @override
-  Future<void> minimize() async {}
+  Future<void> hide() async {}
 
   @override
   Future<void> restore() async {}
@@ -58,7 +59,7 @@ class DesktopWindow with WindowListener implements AppWindow {
   }
 
   @override
-  Future<void> minimize() => windowManager.minimize();
+  Future<void> hide() => windowManager.hide();
 
   @override
   Future<void> restore() async {

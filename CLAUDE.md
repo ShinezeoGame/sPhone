@@ -27,6 +27,10 @@
     court par élément, pas de phrase d'explication sous les réglages (sauf s'il faut agir sur le
     téléphone), l'accueil limité aux téléphones et au bouton Wi-Fi, l'aide et les raccourcis dans
     « Mode d'emploi ». Avant d'ajouter un réglage ou un texte, se demander s'il est indispensable.
+  - **Une seule fenêtre à la fois** (demande de l'utilisateur) : pendant l'affichage, sPhone se
+    cache, barre des tâches comprise (`AppWindow.hide`), et revient quand la fenêtre du téléphone
+    se ferme. Copie unique : relancé, `sphone.exe` fait réapparaître la copie ouverte
+    (`windows/runner/main.cpp`).
 - Vérifications avant de pousser : `flutter analyze` et `flutter test`. Les tests n'ont
   besoin ni de Windows ni d'un téléphone : `test/support/fake_adb.dart` joue le service adb,
   `test/support/fake_process.dart` joue scrcpy. `test/app_test.dart` parcourt toutes les

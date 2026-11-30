@@ -85,6 +85,13 @@ jobs:
           if (-not (Get-Process adb -ErrorAction SilentlyContinue)) { throw "sPhone n'a pas démarré le service adb." }
           Write-Host "Service adb démarré."
 
+          # Copie unique : relancé, sPhone fait réapparaître la copie ouverte et s'arrête.
+          $second = Start-Process -FilePath "$env:SORTIE\sphone.exe" -PassThru
+          if (-not $second.WaitForExit(10000)) { $second.Kill(); throw "Une deuxième copie de sPhone est restée ouverte." }
+          $app.Refresh()
+          if ($app.HasExited) { throw "La relance a fermé la copie déjà ouverte." }
+          Write-Host "Copie unique : la relance s'efface devant la copie ouverte."
+
           $app.CloseMainWindow() | Out-Null
           if (-not $app.WaitForExit(20000)) { $app.Kill(); throw "sPhone ne se ferme pas." }
           Start-Sleep -Seconds 2

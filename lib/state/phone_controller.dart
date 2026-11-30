@@ -38,7 +38,6 @@ class MirrorSession {
 
   Process? _process;
   bool _stoppedByUser = false;
-  bool _minimized = false;
   final DateTime _startedAt = DateTime.now();
 
   /// Dernières lignes écrites par scrcpy, pour expliquer un échec.
@@ -64,7 +63,7 @@ class PhoneController extends ChangeNotifier {
     Directory Function()? screenshotDirectory,
     this.retryDelay = const Duration(seconds: 2),
     this.wifiRetryDelay = const Duration(milliseconds: 800),
-    this.minimizeDelay = const Duration(milliseconds: 1500),
+    this.hideDelay = const Duration(milliseconds: 1500),
   }) : client = client ?? AdbClient(),
        tools = tools ?? Tools.locate(),
        _store = store ?? SettingsStore(),
@@ -87,9 +86,19 @@ class PhoneController extends ChangeNotifier {
   /// Délai entre deux essais de connexion après le passage en Wi-Fi.
   final Duration wifiRetryDelay;
 
-  /// Délai avant de réduire sPhone une fois l'affichage lancé (le temps que la fenêtre
+  /// Délai avant de cacher sPhone une fois l'affichage lancé (le temps que la fenêtre
   /// du téléphone apparaisse, ou qu'un échec de démarrage se déclare).
-  final Duration minimizeDelay;
+  final Duration hideDelay;
+
+  /// Vrai quand sPhone est caché derrière la fenêtre du téléphone.
+  bool _windowHidden = false;
+
+  /// Fait réapparaître sPhone s'il était caché.
+  void _showWindow() {
+    if (!_windowHidden) return;
+    _windowHidden = false;
+    unawaited(window.restore());
+  }
 
   Settings _settings = const Settings();
   Settings get settings => _settings;
@@ -352,20 +361,21 @@ class PhoneController extends ChangeNotifier {
       );
     } on Object catch (error) {
       if (_session == session) _session = null;
+      _showWindow();
       _dismissed.add(phone.id);
       _setNotice(Notice('Impossible de lancer l\'affichage : $error', error: true));
       return;
     }
 
-    if (_settings.minimize) {
-      unawaited(
-        Future<void>.delayed(minimizeDelay).then((_) async {
-          if (_disposed || _session != session) return;
-          session._minimized = true;
-          await window.minimize();
-        }),
-      );
-    }
+    // Une seule fenêtre à l'écran : sPhone s'efface pendant l'affichage, barre des tâches
+    // comprise, et revient quand la fenêtre du téléphone se ferme.
+    unawaited(
+      Future<void>.delayed(hideDelay).then((_) async {
+        if (_disposed || _session != session) return;
+        _windowHidden = true;
+        await window.hide();
+      }),
+    );
   }
 
   /// Conserve les dernières lignes écrites par scrcpy ; le futur se termine avec le flux.
@@ -385,7 +395,7 @@ class PhoneController extends ChangeNotifier {
     if (_session != session) return;
     _session = null;
     if (_disposed) return;
-    if (session._minimized) unawaited(window.restore());
+    _showWindow();
 
     if (session._stoppedByUser || code == ScrcpyExit.closed) {
       _dismissed.add(session.phoneId);

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sphone/data/adb/adb_client.dart';
 import 'package:sphone/data/adb/adb_server.dart';
+import 'package:sphone/data/app_window.dart';
 import 'package:sphone/data/settings.dart';
 import 'package:sphone/data/tools.dart';
 import 'package:sphone/models/phone.dart';
@@ -31,6 +32,7 @@ void main() {
   late FakeLauncher launcher;
   late PhoneController controller;
   late Directory temp;
+  late _RecordingWindow window;
 
   Future<PhoneController> create({Map<String, Object> prefs = const {}, Tools tools = _tools}) async {
     SharedPreferences.setMockInitialValues(prefs);
@@ -48,7 +50,8 @@ void main() {
       screenshotDirectory: () => temp,
       retryDelay: const Duration(milliseconds: 50),
       wifiRetryDelay: const Duration(milliseconds: 20),
-      minimizeDelay: const Duration(milliseconds: 20),
+      hideDelay: const Duration(milliseconds: 20),
+      window: window,
     );
     await c.loadSettings();
     return c;
@@ -58,6 +61,7 @@ void main() {
     adb = await FakeAdb.start();
     adb.shell['getprop ro.serialno'] = 'R5TEST\nGalaxy S25\n';
     launcher = FakeLauncher();
+    window = _RecordingWindow();
     temp = Directory.systemTemp.createTempSync('sphone_test');
   });
 
@@ -153,6 +157,31 @@ void main() {
       expect(process.environment, {'ADB': '/outils/adb', 'SCRCPY_ICON_DIR': '/outils/icones'});
       expect(controller.isMirroring(controller.phones.single), isTrue);
       expect(controller.session!.kind, LinkKind.usb);
+    });
+
+    test('une seule fenêtre : sPhone se cache pendant l\'affichage et revient à la fermeture', () async {
+      controller = await create();
+      controller.start();
+      adb.setDevices(_usbLine);
+      await until(() => launcher.started.isNotEmpty);
+      await until(() => window.calls.isNotEmpty);
+      expect(window.calls, ['hide']);
+
+      launcher.last.finish(0);
+      await until(() => controller.session == null);
+      await until(() => window.calls.length == 2);
+      expect(window.calls, ['hide', 'restore']);
+    });
+
+    test('un échec immédiat ne cache pas sPhone', () async {
+      controller = await create();
+      controller.start();
+      adb.setDevices(_usbLine);
+      await until(() => launcher.started.isNotEmpty);
+      launcher.last.finish(1, stderr: 'ERROR: Could not find any ADB device\n');
+      await until(() => controller.session == null);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(window.calls, isEmpty);
     });
 
     test('une fenêtre fermée par l\'utilisateur ne se rouvre pas toute seule', () async {
@@ -369,4 +398,18 @@ void main() {
     expect(await controller.takeScreenshot(controller.phones.single), isNull);
     expect(controller.notice!.error, isTrue);
   });
+}
+
+/// Fenêtre factice qui note ce que le contrôleur lui demande.
+class _RecordingWindow implements AppWindow {
+  final calls = <String>[];
+
+  @override
+  Future<void> hide() async => calls.add('hide');
+
+  @override
+  Future<void> restore() async => calls.add('restore');
+
+  @override
+  int? get screenHeight => null;
 }

@@ -69,7 +69,7 @@ Future<PhoneController> pumpApp(
     client: OfflineAdbClient(),
     tools: tools,
     launcher: (launcher ?? FakeLauncher()).call,
-    minimizeDelay: Duration.zero,
+    hideDelay: Duration.zero,
   );
   await controller.loadSettings();
   controller.debugSetState(service: ServiceState.ready);

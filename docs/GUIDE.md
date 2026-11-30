@@ -23,7 +23,8 @@ Sur un Samsung Galaxy — les intitulés varient peu sur les autres téléphones
 3. Branchez le téléphone au PC avec un câble USB qui transmet les données.
 4. Sur le téléphone, cochez « Toujours autoriser sur cet ordinateur » puis **Autoriser**.
 
-sPhone affiche alors le téléphone et ouvre son écran.
+sPhone affiche alors le téléphone et ouvre son écran. Pendant l'affichage, sPhone s'efface :
+il ne reste que la fenêtre du téléphone. Fermez-la pour retrouver sPhone.
 
 | Souci | Solution |
 | --- | --- |
@@ -78,7 +79,6 @@ La touche Windows peut remplacer Alt dans tous les raccourcis.
 
 - **Qualité** : Fluide (Wi-Fi capricieux, 60 images par seconde), Équilibrée (60 images par
   seconde), ou Nette (définition native et 120 images par seconde, idéale en USB).
-- **Son sur le PC**, **Toujours au premier plan**, **Afficher dès la connexion**,
-  **Réduire sPhone pendant l'affichage**.
+- **Son sur le PC**, **Toujours au premier plan**, **Afficher dès la connexion**.
 - **Éteindre son écran pendant l'affichage**, **Le verrouiller à la fermeture**. Tant que son
   écran est affiché sur le PC et qu'il est branché, le téléphone ne se met pas en veille.
