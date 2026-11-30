@@ -23,6 +23,10 @@
   - Composants dans `lib/ui/widgets/` ; chaque page passe par `AppPage` (`page_scaffold.dart`).
   - La fenêtre est étroite (420 × 860 par défaut, 360 × 480 au minimum) : tout doit tenir
     sans débordement à ces tailles.
+  - L'utilisateur veut l'interface **la plus simple possible, sans texte inutile** : un intitulé
+    court par élément, pas de phrase d'explication sous les réglages (sauf s'il faut agir sur le
+    téléphone), l'accueil limité aux téléphones et au bouton Wi-Fi, l'aide et les raccourcis dans
+    « Mode d'emploi ». Avant d'ajouter un réglage ou un texte, se demander s'il est indispensable.
 - Vérifications avant de pousser : `flutter analyze` et `flutter test`. Les tests n'ont
   besoin ni de Windows ni d'un téléphone : `test/support/fake_adb.dart` joue le service adb,
   `test/support/fake_process.dart` joue scrcpy. `test/app_test.dart` parcourt toutes les

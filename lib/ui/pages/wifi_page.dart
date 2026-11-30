@@ -11,7 +11,8 @@ import '../widgets/tiles.dart';
 import 'page_scaffold.dart';
 
 /// Connexion d'un téléphone en Wi-Fi : avec le câble (le plus simple), sans câble
-/// (débogage sans fil d'Android 11+), ou par une adresse déjà connue.
+/// (débogage sans fil d'Android 11+), ou par une adresse déjà connue. En bas, les
+/// téléphones mémorisés, que l'on peut oublier.
 class WifiPage extends StatefulWidget {
   const WifiPage({super.key});
 
@@ -66,6 +67,7 @@ class _WifiPageState extends State<WifiPage> {
     final usbPhones = controller.phones.where((p) => p.hasUsb).toList();
     final pairing = controller.nearby.where((s) => s.pairing).toList();
     final connectable = controller.nearby.where((s) => !s.pairing).toList();
+    final saved = controller.settings.wifi;
 
     // Le téléphone affiche l'écran d'association : son adresse est préremplie.
     if (pairing.isNotEmpty && _pairAddress.text.isEmpty) {
@@ -76,20 +78,14 @@ class _WifiPageState extends State<WifiPage> {
       header: const PageHeader(title: 'Connexion Wi-Fi'),
       children: [
         const NoticeArea(),
-        Text('Le téléphone et le PC doivent être sur le même réseau Wi-Fi.', style: t.secondary),
+        Text('Le téléphone et le PC doivent être sur le même Wi-Fi.', style: t.secondary),
 
-        const SectionTitle('Avec le câble', detail: 'le plus simple'),
+        const SectionTitle('Avec le câble'),
         Tile(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const StepList([
-                'Branchez le téléphone en USB.',
-                'Cliquez sur le bouton ci-dessous.',
-                'Débranchez le câble : l\'écran reste accessible par le Wi-Fi.',
-              ]),
-              const SizedBox(height: 14),
               if (usbPhones.isEmpty)
                 const AppButton(
                   label: 'Aucun téléphone branché en USB',
@@ -98,9 +94,9 @@ class _WifiPageState extends State<WifiPage> {
                   onPressed: null,
                 )
               else
-                for (final phone in usbPhones)
+                for (final (index, phone) in usbPhones.indexed)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
+                    padding: EdgeInsets.only(top: index == 0 ? 0 : 8),
                     child: AppButton(
                       label: phone.hasWifi ? '${phone.name} : Wi-Fi déjà actif' : 'Activer le Wi-Fi sur ${phone.name}',
                       icon: Icons.wifi_rounded,
@@ -110,29 +106,28 @@ class _WifiPageState extends State<WifiPage> {
                       onPressed: phone.hasWifi ? null : () => controller.enableWifi(phone),
                     ),
                   ),
-              const SizedBox(height: 4),
-              Text('À refaire après un redémarrage du téléphone.', style: t.caption),
+              const SizedBox(height: 8),
+              Text('Ensuite, débranchez le câble.', style: t.caption),
             ],
           ),
         ),
 
-        const SectionTitle('Sans câble', detail: 'débogage sans fil'),
+        const SectionTitle('Sans câble'),
         Tile(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
               const StepList([
-                'Sur le téléphone : Paramètres → Options de développement → Débogage sans fil, et activez-le.',
-                'Touchez « Associer l\'appareil avec un code d\'association ».',
-                'Recopiez ici l\'adresse et le code affichés, puis cliquez sur Associer.',
+                'Sur le téléphone : Options de développement → Débogage sans fil → Associer avec un code.',
+                'Recopiez ici l\'adresse et le code.',
               ]),
               const SizedBox(height: 14),
               TextField(
                 controller: _pairAddress,
                 style: t.body,
                 keyboardType: TextInputType.url,
-                decoration: const InputDecoration(labelText: 'Adresse IP et port', hintText: '192.168.1.20:37123'),
+                decoration: const InputDecoration(labelText: 'Adresse', hintText: '192.168.1.20:37123'),
               ),
               const SizedBox(height: 10),
               Row(
@@ -155,46 +150,40 @@ class _WifiPageState extends State<WifiPage> {
                   ),
                 ],
               ),
-              if (connectable.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Text('Détectés sur le réseau', style: t.itemTitle),
-                const SizedBox(height: 4),
-                for (final service in connectable) _NearbyRow(service: service),
-              ],
+              for (final service in connectable) _NearbyRow(service: service),
             ],
           ),
         ),
 
         const SectionTitle('Par son adresse'),
         Tile(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
+          child: Row(
             children: [
-              Text(
-                'Si le téléphone est déjà prêt pour le Wi-Fi, son adresse suffit. Elle figure dans '
-                'Paramètres → À propos du téléphone → Informations sur l\'état.',
-                style: t.secondary,
+              Expanded(
+                child: TextField(
+                  controller: _address,
+                  style: t.body,
+                  keyboardType: TextInputType.url,
+                  onSubmitted: (_) => _connect(),
+                  decoration: const InputDecoration(labelText: 'Adresse IP', hintText: '192.168.1.20'),
+                ),
               ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _address,
-                      style: t.body,
-                      keyboardType: TextInputType.url,
-                      onSubmitted: (_) => _connect(),
-                      decoration: const InputDecoration(labelText: 'Adresse IP', hintText: '192.168.1.20'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  AppButton(label: 'Connecter', busy: _connecting, onPressed: _connect),
-                ],
-              ),
+              const SizedBox(width: 10),
+              AppButton(label: 'Connecter', busy: _connecting, onPressed: _connect),
             ],
           ),
         ),
+
+        if (saved.isNotEmpty) ...[
+          const SectionTitle('Mémorisés'),
+          Tile(
+            padding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [for (final entry in saved) _SavedRow(entry: entry)],
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -210,7 +199,7 @@ class _NearbyRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = PhoneScope.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.only(top: 12),
       child: Row(
         children: [
           Icon(Icons.wifi_tethering_rounded, size: 20, color: context.colors.textMuted),
@@ -223,6 +212,50 @@ class _NearbyRow extends StatelessWidget {
             compact: true,
             busy: controller.isBusy('connect:${service.address}'),
             onPressed: () => controller.connectAddress(service.address, remember: false),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Un téléphone mémorisé : son état, et le bouton pour l'oublier.
+class _SavedRow extends StatelessWidget {
+  const _SavedRow({required this.entry});
+
+  final WifiAddress entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = PhoneScope.of(context);
+    final c = context.colors;
+    final t = context.text;
+    final connected = controller.isConnected(entry);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          StatusDot(color: connected ? c.success : c.textFaint),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  entry.name.isEmpty ? entry.address : entry.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.itemTitle,
+                ),
+                Text(entry.address, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.secondary),
+              ],
+            ),
+          ),
+          SquareButton(
+            icon: Icons.delete_outline_rounded,
+            tooltip: 'Oublier ce téléphone',
+            onPressed: () => controller.forgetWifi(entry),
           ),
         ],
       ),

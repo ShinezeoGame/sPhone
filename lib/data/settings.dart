@@ -7,24 +7,27 @@ import '../models/phone.dart';
 /// Thème de l'interface : automatique (suit le réglage de Windows), clair ou sombre.
 enum AppThemeMode { auto, light, dark }
 
-/// Compromis entre netteté de l'image et fluidité.
+/// Compromis entre netteté de l'image et fluidité : le seul réglage de l'image.
 enum Quality {
   /// Image allégée : pour un Wi-Fi capricieux ou un PC modeste.
-  smooth(maxSize: 1024, megabits: 4),
+  smooth(maxSize: 1024, megabits: 4, maxFps: 60),
 
   /// Bon équilibre, convient à presque tout.
-  balanced(maxSize: 1600, megabits: 8),
+  balanced(maxSize: 1600, megabits: 8, maxFps: 60),
 
-  /// Définition native du téléphone.
-  sharp(maxSize: 0, megabits: 16);
+  /// Définition native du téléphone, jusqu'à 120 images par seconde (idéale en USB).
+  sharp(maxSize: 0, megabits: 16, maxFps: 120);
 
-  const Quality({required this.maxSize, required this.megabits});
+  const Quality({required this.maxSize, required this.megabits, required this.maxFps});
 
   /// Plus grand côté de l'image, en pixels (0 : pas de limite).
   final int maxSize;
 
   /// Débit vidéo, en Mbit/s.
   final int megabits;
+
+  /// Images par seconde, au plus.
+  final int maxFps;
 }
 
 /// Hauteur de la fenêtre du téléphone, en proportion de la hauteur de l'écran du PC.
@@ -55,12 +58,10 @@ class Settings {
   const Settings({
     this.theme = AppThemeMode.auto,
     this.quality = Quality.balanced,
-    this.fps = 60,
     this.windowSize = WindowSize.medium,
     this.keyboard = KeyboardMode.simple,
     this.audio = true,
     this.screenOff = false,
-    this.stayAwake = true,
     this.lockOnClose = false,
     this.alwaysOnTop = false,
     this.autoStart = true,
@@ -71,8 +72,6 @@ class Settings {
   final AppThemeMode theme;
   final Quality quality;
 
-  /// Images par seconde au maximum : 30, 60 ou 120.
-  final int fps;
   final WindowSize windowSize;
   final KeyboardMode keyboard;
 
@@ -81,9 +80,6 @@ class Settings {
 
   /// Éteindre l'écran du téléphone pendant qu'il est affiché sur le PC.
   final bool screenOff;
-
-  /// Empêcher le téléphone de se mettre en veille tant qu'il est branché.
-  final bool stayAwake;
 
   /// Verrouiller le téléphone à la fermeture de la fenêtre.
   final bool lockOnClose;
@@ -100,17 +96,13 @@ class Settings {
   /// Téléphones déjà reliés en Wi-Fi.
   final List<WifiAddress> wifi;
 
-  static const fpsChoices = [30, 60, 120];
-
   Settings copyWith({
     AppThemeMode? theme,
     Quality? quality,
-    int? fps,
     WindowSize? windowSize,
     KeyboardMode? keyboard,
     bool? audio,
     bool? screenOff,
-    bool? stayAwake,
     bool? lockOnClose,
     bool? alwaysOnTop,
     bool? autoStart,
@@ -119,12 +111,10 @@ class Settings {
   }) => Settings(
     theme: theme ?? this.theme,
     quality: quality ?? this.quality,
-    fps: fps ?? this.fps,
     windowSize: windowSize ?? this.windowSize,
     keyboard: keyboard ?? this.keyboard,
     audio: audio ?? this.audio,
     screenOff: screenOff ?? this.screenOff,
-    stayAwake: stayAwake ?? this.stayAwake,
     lockOnClose: lockOnClose ?? this.lockOnClose,
     alwaysOnTop: alwaysOnTop ?? this.alwaysOnTop,
     autoStart: autoStart ?? this.autoStart,
@@ -145,7 +135,6 @@ class SettingsStore {
   Future<Settings> load() async {
     final prefs = await SharedPreferences.getInstance();
     const d = Settings();
-    final fps = prefs.getInt('fps');
     var wifi = const <WifiAddress>[];
     try {
       final raw = jsonDecode(prefs.getString('wifi') ?? '[]') as List<dynamic>;
@@ -159,12 +148,10 @@ class SettingsStore {
     return Settings(
       theme: _byName(AppThemeMode.values, prefs.getString('theme'), d.theme),
       quality: _byName(Quality.values, prefs.getString('quality'), d.quality),
-      fps: Settings.fpsChoices.contains(fps) ? fps! : d.fps,
       windowSize: _byName(WindowSize.values, prefs.getString('windowSize'), d.windowSize),
       keyboard: _byName(KeyboardMode.values, prefs.getString('keyboard'), d.keyboard),
       audio: prefs.getBool('audio') ?? d.audio,
       screenOff: prefs.getBool('screenOff') ?? d.screenOff,
-      stayAwake: prefs.getBool('stayAwake') ?? d.stayAwake,
       lockOnClose: prefs.getBool('lockOnClose') ?? d.lockOnClose,
       alwaysOnTop: prefs.getBool('alwaysOnTop') ?? d.alwaysOnTop,
       autoStart: prefs.getBool('autoStart') ?? d.autoStart,
@@ -177,12 +164,10 @@ class SettingsStore {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('theme', s.theme.name);
     await prefs.setString('quality', s.quality.name);
-    await prefs.setInt('fps', s.fps);
     await prefs.setString('windowSize', s.windowSize.name);
     await prefs.setString('keyboard', s.keyboard.name);
     await prefs.setBool('audio', s.audio);
     await prefs.setBool('screenOff', s.screenOff);
-    await prefs.setBool('stayAwake', s.stayAwake);
     await prefs.setBool('lockOnClose', s.lockOnClose);
     await prefs.setBool('alwaysOnTop', s.alwaysOnTop);
     await prefs.setBool('autoStart', s.autoStart);

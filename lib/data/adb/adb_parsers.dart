@@ -121,8 +121,7 @@ AdbOutcome parseConnectReply(String reply, String address) {
   if (lower.contains('refused') || lower.contains('10061')) {
     return AdbOutcome(
       false,
-      'Le téléphone à l\'adresse $address refuse la connexion : le débogage par Wi-Fi n\'y est pas activé '
-      '(il se désactive à chaque redémarrage du téléphone).',
+      '$address refuse la connexion : réactivez le Wi-Fi avec le câble (à refaire après chaque redémarrage).',
     );
   }
   if (lower.contains('timed out') ||
@@ -131,7 +130,7 @@ AdbOutcome parseConnectReply(String reply, String address) {
       lower.contains('unreachable')) {
     return AdbOutcome(
       false,
-      'Aucune réponse de $address. Vérifiez que le téléphone est allumé et sur le même réseau Wi-Fi que le PC.',
+      'Aucune réponse de $address : le téléphone doit être allumé et sur le même Wi-Fi que le PC.',
     );
   }
   return AdbOutcome(false, 'Connexion à $address impossible : $text');
@@ -144,10 +143,7 @@ AdbOutcome parsePairReply(String reply) {
     return const AdbOutcome(true, 'Téléphone associé.');
   }
   if (text.toLowerCase().contains('wrong password')) {
-    return const AdbOutcome(
-      false,
-      'Code refusé. Vérifiez le code à six chiffres et l\'adresse affichés sur le téléphone.',
-    );
+    return const AdbOutcome(false, 'Code refusé : vérifiez le code et l\'adresse.');
   }
   return AdbOutcome(false, 'Association impossible : $text');
 }

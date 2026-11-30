@@ -452,12 +452,7 @@ class PhoneController extends ChangeNotifier {
       var ip = parseWifiIp(await client.shell(usb.serial, 'ip route'));
       ip ??= parseWifiIp(await client.shell(usb.serial, 'ip -f inet addr show wlan0'));
       if (ip == null) {
-        _setNotice(
-          Notice(
-            '${phone.name} n\'est connecté à aucun réseau Wi-Fi. Activez le Wi-Fi du téléphone puis réessayez.',
-            error: true,
-          ),
-        );
+        _setNotice(Notice('${phone.name} n\'est connecté à aucun réseau Wi-Fi : activez son Wi-Fi.', error: true));
         return false;
       }
       final address = '$ip:5555';
@@ -475,7 +470,7 @@ class PhoneController extends ChangeNotifier {
         return false;
       }
       await _rememberWifi(WifiAddress(address: address, name: phone.name, id: phone.id));
-      _setNotice(Notice('Wi-Fi activé pour ${phone.name} : vous pouvez débrancher le câble.'));
+      _setNotice(const Notice('Wi-Fi activé : vous pouvez débrancher le câble.'));
       return true;
     } on AdbException catch (error) {
       _setNotice(Notice('Activation du Wi-Fi impossible : ${error.message}', error: true));
@@ -523,16 +518,11 @@ class PhoneController extends ChangeNotifier {
     final code = codeInput.replaceAll(RegExp(r'\s'), '');
     final address = addressInput.contains(':') ? normalizeAddress(addressInput) : null;
     if (address == null) {
-      _setNotice(
-        const Notice(
-          'Indiquez l\'adresse et le port affichés sur le téléphone. Exemple : 192.168.1.20:37123',
-          error: true,
-        ),
-      );
+      _setNotice(const Notice('Adresse incomplète. Exemple : 192.168.1.20:37123', error: true));
       return false;
     }
     if (!RegExp(r'^\d{6}$').hasMatch(code)) {
-      _setNotice(const Notice('Le code d\'association comporte six chiffres.', error: true));
+      _setNotice(const Notice('Le code a six chiffres.', error: true));
       return false;
     }
     if (!_begin('pair')) return false;
@@ -553,12 +543,7 @@ class PhoneController extends ChangeNotifier {
         final service = _nearby.where((s) => !s.pairing && s.host == host).firstOrNull;
         if (service != null && (await _tryConnect(service.address, timeout: const Duration(seconds: 6))).ok) break;
       }
-      _setNotice(
-        const Notice(
-          'Téléphone associé. S\'il n\'apparaît pas dans la liste, connectez-vous avec l\'adresse affichée '
-          'sur l\'écran « Débogage sans fil ».',
-        ),
-      );
+      _setNotice(const Notice('Téléphone associé. S\'il n\'apparaît pas, connectez-le par son adresse.'));
       return true;
     } on AdbException catch (error) {
       _setNotice(Notice('Association impossible : ${error.message}', error: true));
@@ -640,7 +625,7 @@ class PhoneController extends ChangeNotifier {
       final bytes = await client.run(link.serial, 'exec:screencap -p', timeout: const Duration(seconds: 20));
       const png = [0x89, 0x50, 0x4E, 0x47];
       if (bytes.length < 8 || !listEquals(bytes.sublist(0, 4), png)) {
-        _setNotice(const Notice('La capture a échoué : le téléphone n\'a pas renvoyé d\'image.', error: true));
+        _setNotice(const Notice('Capture impossible : aucune image reçue.', error: true));
         return null;
       }
       final folder = _screenshotDirectory();
@@ -650,7 +635,7 @@ class PhoneController extends ChangeNotifier {
       _setNotice(Notice('Capture enregistrée : ${file.path}'));
       return file.path;
     } on Object catch (error) {
-      _setNotice(Notice('La capture a échoué : ${error is AdbException ? error.message : error}', error: true));
+      _setNotice(Notice('Capture impossible : ${error is AdbException ? error.message : error}', error: true));
       return null;
     } finally {
       _end(key);
@@ -663,7 +648,7 @@ class PhoneController extends ChangeNotifier {
     if (link == null) return;
     try {
       await client.shell(link.serial, 'am start -a android.settings.HARD_KEYBOARD_SETTINGS');
-      _setNotice(Notice('Réglage du clavier ouvert sur ${phone.name}.'));
+      _setNotice(const Notice('Réglage ouvert sur le téléphone.'));
     } on AdbException catch (error) {
       _setNotice(Notice('Ouverture impossible : ${error.message}', error: true));
     }

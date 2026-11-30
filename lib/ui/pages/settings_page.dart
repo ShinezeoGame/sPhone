@@ -8,6 +8,8 @@ import '../widgets/controls.dart';
 import '../widgets/tiles.dart';
 import 'page_scaffold.dart';
 
+/// Réglages : un intitulé clair par réglage, sans explication, sauf quand il faut agir sur
+/// le téléphone (clavier physique).
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
@@ -24,16 +26,14 @@ class SettingsPage extends StatelessWidget {
       header: const PageHeader(title: 'Réglages'),
       children: [
         const NoticeArea(),
-        if (controller.session != null)
-          const MessageBanner(message: 'Les changements s\'appliqueront au prochain affichage de l\'écran.'),
+        if (controller.session != null) const MessageBanner(message: 'S\'applique au prochain affichage.'),
 
-        const SectionTitle('Fenêtre du téléphone'),
+        const SectionTitle('Fenêtre'),
         Tile(
           child: Column(
             children: [
               SettingBlock(
                 title: 'Taille',
-                subtitle: 'La fenêtre garde le format du téléphone ; vous pouvez aussi l\'étirer à la souris.',
                 child: Segmented<WindowSize>(
                   values: WindowSize.values,
                   selected: s.windowSize,
@@ -48,7 +48,6 @@ class SettingsPage extends StatelessWidget {
               ),
               SettingRow(
                 title: 'Toujours au premier plan',
-                subtitle: 'La fenêtre du téléphone reste au-dessus des autres.',
                 trailing: AppSwitch(
                   value: s.alwaysOnTop,
                   onChanged: (v) => set(s.copyWith(alwaysOnTop: v)),
@@ -56,7 +55,6 @@ class SettingsPage extends StatelessWidget {
               ),
               SettingRow(
                 title: 'Afficher dès la connexion',
-                subtitle: 'L\'écran s\'ouvre tout seul quand un téléphone est branché ou connecté.',
                 trailing: AppSwitch(
                   value: s.autoStart,
                   onChanged: (v) => set(s.copyWith(autoStart: v)),
@@ -64,7 +62,6 @@ class SettingsPage extends StatelessWidget {
               ),
               SettingRow(
                 title: 'Réduire sPhone pendant l\'affichage',
-                subtitle: 'Seule la fenêtre du téléphone reste à l\'écran.',
                 trailing: AppSwitch(
                   value: s.minimize,
                   onChanged: (v) => set(s.copyWith(minimize: v)),
@@ -80,11 +77,6 @@ class SettingsPage extends StatelessWidget {
             children: [
               SettingBlock(
                 title: 'Qualité',
-                subtitle: switch (s.quality) {
-                  Quality.smooth => 'Image allégée : à choisir si l\'affichage saccade, surtout en Wi-Fi.',
-                  Quality.balanced => 'Bon compromis entre netteté et réactivité.',
-                  Quality.sharp => 'Définition native du téléphone : idéale en USB.',
-                },
                 child: Segmented<Quality>(
                   values: Quality.values,
                   selected: s.quality,
@@ -96,18 +88,8 @@ class SettingsPage extends StatelessWidget {
                   onSelected: (v) => set(s.copyWith(quality: v)),
                 ),
               ),
-              SettingBlock(
-                title: 'Images par seconde',
-                child: Segmented<int>(
-                  values: Settings.fpsChoices,
-                  selected: s.fps,
-                  labelOf: (v) => '$v',
-                  onSelected: (v) => set(s.copyWith(fps: v)),
-                ),
-              ),
               SettingRow(
-                title: 'Son du téléphone sur le PC',
-                subtitle: 'Le son sort des haut-parleurs du PC au lieu du téléphone.',
+                title: 'Son sur le PC',
                 trailing: AppSwitch(
                   value: s.audio,
                   onChanged: (v) => set(s.copyWith(audio: v)),
@@ -123,23 +105,13 @@ class SettingsPage extends StatelessWidget {
             children: [
               SettingRow(
                 title: 'Éteindre son écran pendant l\'affichage',
-                subtitle: 'Le téléphone reste utilisable depuis le PC, écran noir : économise la batterie.',
                 trailing: AppSwitch(
                   value: s.screenOff,
                   onChanged: (v) => set(s.copyWith(screenOff: v)),
                 ),
               ),
               SettingRow(
-                title: 'Empêcher la mise en veille',
-                subtitle: 'Tant que le téléphone est branché en USB.',
-                trailing: AppSwitch(
-                  value: s.stayAwake,
-                  onChanged: (v) => set(s.copyWith(stayAwake: v)),
-                ),
-              ),
-              SettingRow(
-                title: 'Verrouiller à la fermeture',
-                subtitle: 'Le téléphone se met en veille quand vous fermez sa fenêtre.',
+                title: 'Le verrouiller à la fermeture',
                 trailing: AppSwitch(
                   value: s.lockOnClose,
                   onChanged: (v) => set(s.copyWith(lockOnClose: v)),
@@ -155,13 +127,10 @@ class SettingsPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SettingBlock(
-                title: 'Mode de saisie',
-                subtitle: switch (s.keyboard) {
-                  KeyboardMode.simple => 'Fonctionne sans réglage. Certains caractères spéciaux peuvent manquer.',
-                  KeyboardMode.physical =>
-                    'Le PC est vu comme un clavier branché au téléphone : tous les caractères et raccourcis passent. '
-                        'À régler une fois sur le téléphone : choisissez la disposition « Français (AZERTY) ».',
-                },
+                title: 'Saisie',
+                subtitle: s.keyboard == KeyboardMode.physical
+                    ? 'Sur le téléphone, choisissez la disposition « Français (AZERTY) ».'
+                    : null,
                 child: Segmented<KeyboardMode>(
                   values: KeyboardMode.values,
                   selected: s.keyboard,
@@ -186,27 +155,23 @@ class SettingsPage extends StatelessWidget {
           ),
         ),
 
-        const SectionTitle('Apparence'),
+        const SectionTitle('Thème'),
         Tile(
-          child: SettingBlock(
-            title: 'Thème',
-            child: Segmented<AppThemeMode>(
-              values: AppThemeMode.values,
-              selected: s.theme,
-              labelOf: (v) => switch (v) {
-                AppThemeMode.auto => 'Automatique',
-                AppThemeMode.light => 'Clair',
-                AppThemeMode.dark => 'Sombre',
-              },
-              onSelected: (v) => set(s.copyWith(theme: v)),
-            ),
+          child: Segmented<AppThemeMode>(
+            values: AppThemeMode.values,
+            selected: s.theme,
+            labelOf: (v) => switch (v) {
+              AppThemeMode.auto => 'Automatique',
+              AppThemeMode.light => 'Clair',
+              AppThemeMode.dark => 'Sombre',
+            },
+            onSelected: (v) => set(s.copyWith(theme: v)),
           ),
         ),
 
         const SizedBox(height: Dim.sectionGap),
         Text(
-          'sPhone s\'appuie sur scrcpy $scrcpyVersion et adb, deux logiciels libres (licence Apache 2.0) '
-          'fournis dans le dossier « scrcpy » de l\'application.',
+          'Avec scrcpy $scrcpyVersion et adb, logiciels libres sous licence Apache 2.0.',
           textAlign: TextAlign.center,
           style: t.caption,
         ),

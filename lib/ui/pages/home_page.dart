@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../models/phone.dart';
 import '../../state/phone_controller.dart';
 import '../../state/phone_scope.dart';
-import '../shortcuts.dart';
 import '../theme.dart';
 import '../widgets/controls.dart';
 import '../widgets/tiles.dart';
@@ -16,7 +15,8 @@ void _open(BuildContext context, Widget page) {
   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 }
 
-/// Page d'accueil : les téléphones visibles et, pour chacun, le bouton qui affiche son écran.
+/// Page d'accueil : les téléphones, et pour chacun le bouton qui affiche son écran. Rien d'autre :
+/// le mode d'emploi, les raccourcis et les réglages sont derrière les deux boutons de l'en-tête.
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -24,80 +24,65 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = PhoneScope.of(context);
     final phones = controller.phones;
-    final saved = controller.settings.wifi;
-    final ready = phones.where((p) => p.ready).length;
+    // Les téléphones mémorisés en Wi-Fi mais absents : un clic pour les reconnecter.
+    final away = controller.settings.wifi.where((w) => !controller.isConnected(w)).toList();
+    final searching = controller.service == ServiceState.starting && controller.tools.complete;
 
     return AppPage(
       header: const _HomeHeader(),
       children: [
         const NoticeArea(),
         if (!controller.tools.complete)
-          const Padding(
-            padding: EdgeInsets.only(bottom: Dim.gap),
-            child: MessageBanner(
-              error: true,
-              message:
-                  'Les programmes scrcpy et adb sont introuvables. Réinstallez sPhone : ils doivent se trouver '
-                  'dans le dossier « scrcpy » à côté de l\'application.',
-            ),
-          )
+          const _Banner(error: true, message: 'Programmes scrcpy et adb introuvables : réinstallez sPhone.')
         else if (controller.service == ServiceState.failed)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Dim.gap),
-            child: MessageBanner(error: true, busy: true, message: '${controller.serviceError} Nouvel essai en cours…'),
-          ),
-        SectionTitle('Téléphones', detail: phones.isEmpty ? null : '$ready prêt${ready > 1 ? 's' : ''}'),
-        if (phones.isEmpty)
-          controller.service == ServiceState.starting && controller.tools.complete
+          _Banner(error: true, busy: true, message: '${controller.serviceError} Nouvel essai…'),
+        if (phones.isEmpty && away.isEmpty)
+          searching
               ? const MessageBanner(busy: true, message: 'Recherche des téléphones…')
               : EmptyHint(
                   icon: Icons.smartphone_rounded,
-                  title: 'Aucun téléphone détecté',
-                  text: 'Branchez votre téléphone avec un câble USB, ou connectez-le en Wi-Fi.',
+                  title: 'Aucun téléphone',
+                  text: 'Branchez-le au PC avec un câble USB.',
                   action: AppButton(
-                    label: 'Première connexion : mode d\'emploi',
+                    label: 'Mode d\'emploi',
                     icon: Icons.help_outline_rounded,
                     onPressed: () => _open(context, const HelpPage()),
                   ),
-                )
-        else
-          for (final phone in phones)
-            Padding(
-              padding: const EdgeInsets.only(bottom: Dim.gap),
-              child: _PhoneTile(phone: phone),
-            ),
-        SectionTitle('Wi-Fi', detail: saved.isEmpty ? 'sans câble' : null),
-        for (final entry in saved)
+                ),
+        for (final phone in phones)
           Padding(
             padding: const EdgeInsets.only(bottom: Dim.gap),
-            child: _WifiTile(entry: entry),
+            child: _PhoneTile(phone: phone),
           ),
+        for (final entry in away)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Dim.gap),
+            child: _AwayTile(entry: entry),
+          ),
+        const SizedBox(height: Dim.gap),
         AppButton(
-          label: saved.isEmpty ? 'Connecter un téléphone en Wi-Fi' : 'Ajouter un téléphone en Wi-Fi',
+          label: 'Connecter en Wi-Fi',
           icon: Icons.wifi_rounded,
           expand: true,
           onPressed: () => _open(context, const WifiPage()),
         ),
-        SectionTitle(
-          'Raccourcis',
-          trailing: InkWell(
-            onTap: () => _open(context, const HelpPage()),
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              child: Text('Tout voir', style: context.text.button.copyWith(color: context.colors.accent)),
-            ),
-          ),
-        ),
-        Tile(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-          child: Column(
-            children: [
-              for (final (keys, effect) in shortcuts.take(essentialCount)) ShortcutRow(keys: keys, effect: effect),
-            ],
-          ),
-        ),
       ],
+    );
+  }
+}
+
+class _Banner extends StatelessWidget {
+  const _Banner({required this.message, this.error = false, this.busy = false});
+
+  final String message;
+  final bool error;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Dim.gap),
+      child: MessageBanner(error: error, busy: busy, message: message),
     );
   }
 }
@@ -107,21 +92,11 @@ class _HomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.text;
     return Row(
       children: [
         Image.asset('assets/branding/logo.png', height: 44, filterQuality: FilterQuality.medium),
         const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('sPhone', style: t.pageTitle),
-              Text('Le téléphone sur le PC', maxLines: 1, overflow: TextOverflow.ellipsis, style: t.caption),
-            ],
-          ),
-        ),
+        Expanded(child: Text('sPhone', style: context.text.pageTitle)),
         SquareButton(
           icon: Icons.help_outline_rounded,
           tooltip: 'Mode d\'emploi et raccourcis',
@@ -146,12 +121,12 @@ class _PhoneTile extends StatelessWidget {
 
   String _status(bool mirroring, LinkKind? mirrorKind) {
     if (mirroring) return 'Écran affiché · ${mirrorKind == LinkKind.wifi ? 'Wi-Fi' : 'USB'}';
-    if (phone.hasUsb && phone.hasWifi) return 'Branché en USB · Wi-Fi actif';
+    if (phone.hasUsb && phone.hasWifi) return 'USB et Wi-Fi';
     if (phone.hasUsb) return 'Branché en USB';
     if (phone.hasWifi) return 'Connecté en Wi-Fi';
-    if (phone.needsAuthorization) return 'En attente de votre autorisation';
+    if (phone.needsAuthorization) return 'À autoriser sur le téléphone';
     if (phone.links.any((l) => l.state == LinkState.connecting)) return 'Connexion…';
-    return 'Hors ligne';
+    return 'Ne répond pas';
   }
 
   @override
@@ -232,7 +207,7 @@ class _PhoneTile extends StatelessWidget {
                 ],
                 Expanded(
                   child: AppButton(
-                    label: 'Capture d\'écran',
+                    label: 'Capture',
                     icon: Icons.photo_camera_outlined,
                     compact: true,
                     expand: true,
@@ -242,14 +217,11 @@ class _PhoneTile extends StatelessWidget {
                 ),
               ],
             ),
-          ] else if (phone.needsAuthorization)
+          ] else
             Text(
-              'Déverrouillez le téléphone, cochez « Toujours autoriser sur cet ordinateur » puis touchez « Autoriser ».',
-              style: t.secondary,
-            )
-          else
-            Text(
-              'Le téléphone est visible mais ne répond pas encore. Déverrouillez-le ou rebranchez le câble.',
+              phone.needsAuthorization
+                  ? 'Sur le téléphone : cochez « Toujours autoriser », puis touchez « Autoriser ».'
+                  : 'Déverrouillez le téléphone ou rebranchez le câble.',
               style: t.secondary,
             ),
         ],
@@ -258,22 +230,22 @@ class _PhoneTile extends StatelessWidget {
   }
 }
 
-/// Un téléphone mémorisé pour le Wi-Fi : reconnexion en un clic.
-class _WifiTile extends StatelessWidget {
-  const _WifiTile({required this.entry});
+/// Un téléphone mémorisé en Wi-Fi mais pas connecté : reconnexion en un clic.
+class _AwayTile extends StatelessWidget {
+  const _AwayTile({required this.entry});
 
   final WifiAddress entry;
 
   @override
   Widget build(BuildContext context) {
     final controller = PhoneScope.of(context);
-    final c = context.colors;
     final t = context.text;
-    final connected = controller.isConnected(entry);
     return Tile(
       padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
       child: Row(
         children: [
+          const IconBadge(icon: Icons.wifi_off_rounded),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -285,37 +257,16 @@ class _WifiTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: t.itemTitle,
                 ),
-                Row(
-                  children: [
-                    StatusDot(color: connected ? c.success : c.textFaint),
-                    const SizedBox(width: 7),
-                    Flexible(
-                      child: Text(
-                        connected ? 'Connecté · ${entry.address}' : 'Non connecté · ${entry.address}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: t.secondary,
-                      ),
-                    ),
-                  ],
-                ),
+                Text('Wi-Fi · non connecté', maxLines: 1, overflow: TextOverflow.ellipsis, style: t.secondary),
               ],
             ),
           ),
           const SizedBox(width: 8),
-          if (!connected) ...[
-            AppButton(
-              label: 'Connecter',
-              compact: true,
-              busy: controller.isBusy('connect:${entry.address}'),
-              onPressed: () => controller.connectAddress(entry.address, name: entry.name),
-            ),
-            const SizedBox(width: 8),
-          ],
-          SquareButton(
-            icon: Icons.delete_outline_rounded,
-            tooltip: 'Oublier ce téléphone',
-            onPressed: () => controller.forgetWifi(entry),
+          AppButton(
+            label: 'Connecter',
+            compact: true,
+            busy: controller.isBusy('connect:${entry.address}'),
+            onPressed: () => controller.connectAddress(entry.address, name: entry.name),
           ),
         ],
       ),

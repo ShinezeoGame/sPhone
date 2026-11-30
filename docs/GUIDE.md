@@ -41,7 +41,10 @@ Le téléphone et le PC doivent être sur le même réseau.
   après un redémarrage du téléphone.
 - **Sans câble** : dans **Options de développement → Débogage sans fil**, touchez
   « Associer l'appareil avec un code d'association » et recopiez l'adresse et le code dans
-  sPhone (**Connecter un téléphone en Wi-Fi**).
+  sPhone (**Connecter en Wi-Fi**).
+
+Un téléphone mémorisé mais absent du réseau apparaît sur l'accueil avec un bouton
+**Connecter**. Pour l'oublier : **Connecter en Wi-Fi**, en bas de la page.
 
 ## Clavier
 
@@ -73,9 +76,9 @@ La touche Windows peut remplacer Alt dans tous les raccourcis.
 
 ## Réglages utiles
 
-- **Qualité** : Fluide (Wi-Fi capricieux), Équilibrée, ou Nette (définition native, idéale en USB).
-- **Images par seconde** : 30, 60 ou 120.
-- **Son du téléphone sur le PC**, **Toujours au premier plan**, **Afficher dès la connexion**,
+- **Qualité** : Fluide (Wi-Fi capricieux, 60 images par seconde), Équilibrée (60 images par
+  seconde), ou Nette (définition native et 120 images par seconde, idéale en USB).
+- **Son sur le PC**, **Toujours au premier plan**, **Afficher dès la connexion**,
   **Réduire sPhone pendant l'affichage**.
-- **Éteindre son écran pendant l'affichage**, **Empêcher la mise en veille** (en USB),
-  **Verrouiller à la fermeture**.
+- **Éteindre son écran pendant l'affichage**, **Le verrouiller à la fermeture**. Tant que son
+  écran est affiché sur le PC et qu'il est branché, le téléphone ne se met pas en veille.

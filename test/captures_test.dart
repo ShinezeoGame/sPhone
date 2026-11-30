@@ -70,7 +70,7 @@ void main() {
     final controller = await pumpApp(tester, _window, prefs: {'theme': 'light'});
     show(controller, [usbLink]);
     await tester.pump();
-    await tester.tap(find.text('Connecter un téléphone en Wi-Fi'));
+    await tester.tap(find.text('Connecter en Wi-Fi'));
     await tester.pumpAndSettle();
     await capture(tester, 'wifi');
     await tearDownApp(tester, controller);

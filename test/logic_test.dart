@@ -160,12 +160,10 @@ void main() {
         title: 'sPhone',
         settings: const Settings(
           quality: Quality.sharp,
-          fps: 120,
           windowSize: WindowSize.auto,
           keyboard: KeyboardMode.physical,
           audio: false,
           screenOff: true,
-          stayAwake: false,
           lockOnClose: true,
           alwaysOnTop: true,
         ),
@@ -179,6 +177,7 @@ void main() {
         '--always-on-top',
         '--no-audio',
         '--turn-screen-off',
+        '--stay-awake',
         '--power-off-on-close',
         '--keyboard=uhid',
       ]);

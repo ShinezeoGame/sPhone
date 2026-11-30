@@ -64,8 +64,7 @@ void main() {
     for (final settings in [
       const Settings(),
       const Settings(
-        quality: Quality.smooth,
-        fps: 120,
+        quality: Quality.sharp,
         windowSize: WindowSize.large,
         keyboard: KeyboardMode.physical,
         audio: false,

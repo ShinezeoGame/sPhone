@@ -44,7 +44,7 @@ void main() {
 
         testWidgets('accueil dans tous ses états ($theme)', (tester) async {
           final controller = await pumpApp(tester, size, prefs: {'theme': dark ? 'dark' : 'light'});
-          expect(find.text('Aucun téléphone détecté'), findsOneWidget);
+          expect(find.text('Aucun téléphone'), findsOneWidget);
           expect(tester.takeException(), isNull);
 
           controller.debugSetState(service: ServiceState.starting);
@@ -58,7 +58,7 @@ void main() {
           controller.debugSetState(service: ServiceState.ready);
           show(controller, [waitingLink]);
           await tester.pump();
-          expect(find.text('En attente de votre autorisation'), findsOneWidget);
+          expect(find.text('À autoriser sur le téléphone'), findsOneWidget);
 
           show(controller, [usbLink]);
           await tester.pump();
@@ -69,7 +69,7 @@ void main() {
 
           show(controller, [usbLink, wifiLink], name: 'Galaxy S25 Ultra de Marie-Christine');
           await tester.pump();
-          expect(find.text('Branché en USB · Wi-Fi actif'), findsOneWidget);
+          expect(find.text('USB et Wi-Fi'), findsOneWidget);
           expect(find.text('Passer en Wi-Fi'), findsNothing);
 
           await controller.updateSettings(
@@ -88,6 +88,9 @@ void main() {
           );
           await tester.pump();
           expect(find.textContaining('interrompue'), findsOneWidget);
+          // Le téléphone absent du réseau se reconnecte d'un clic depuis l'accueil.
+          expect(find.text('telephone-du-salon.maison.example:5555'), findsOneWidget);
+          expect(find.text('Wi-Fi · non connecté'), findsOneWidget);
           await scrollThrough(tester);
           await tearDownApp(tester, controller);
         });
@@ -123,7 +126,7 @@ void main() {
 
       testWidgets('page Wi-Fi', (tester) async {
         final controller = await pumpApp(tester, size);
-        await tester.tap(find.text('Connecter un téléphone en Wi-Fi'));
+        await tester.tap(find.text('Connecter en Wi-Fi'));
         await tester.pumpAndSettle();
         expect(find.byType(WifiPage), findsOneWidget);
         expect(find.text('Aucun téléphone branché en USB'), findsOneWidget);
@@ -142,6 +145,19 @@ void main() {
         await reveal(tester, find.textContaining('Adresse invalide'), upwards: true);
         expect(find.textContaining('Adresse invalide'), findsOneWidget);
         await scrollThrough(tester);
+
+        // Les téléphones mémorisés s'oublient depuis cette page.
+        await controller.updateSettings(
+          controller.settings.copyWith(
+            wifi: const [WifiAddress(address: '192.168.1.30:5555', name: 'Tablette')],
+          ),
+        );
+        await tester.pump();
+        await reveal(tester, find.byTooltip('Oublier ce téléphone'));
+        await tester.tap(find.byTooltip('Oublier ce téléphone'));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(controller.settings.wifi, isEmpty);
+        expect(find.byTooltip('Oublier ce téléphone'), findsNothing);
 
         await tester.tap(find.byTooltip('Retour'));
         await tester.pumpAndSettle();

@@ -34,13 +34,14 @@ List<String> buildScrcpyArgs({
     '--window-title=$title',
     '--video-bit-rate=${quality.megabits}M',
     if (quality.maxSize > 0) '--max-size=${quality.maxSize}',
-    '--max-fps=${settings.fps}',
+    '--max-fps=${quality.maxFps}',
     if (fraction > 0 && screenHeight != null && screenHeight >= 480)
       '--window-height=${(screenHeight * fraction).round()}',
     if (settings.alwaysOnTop) '--always-on-top',
     if (!settings.audio) '--no-audio',
     if (settings.screenOff) '--turn-screen-off',
-    if (settings.stayAwake) '--stay-awake',
+    // Le téléphone reste éveillé tant qu'il est branché et affiché.
+    '--stay-awake',
     if (settings.lockOnClose) '--power-off-on-close',
     if (settings.keyboard == KeyboardMode.physical) '--keyboard=uhid',
   ];
@@ -84,14 +85,13 @@ String describeStartFailure(List<String> log) {
   ];
   final all = errors.join('\n').toLowerCase();
   if (all.contains('unauthorized')) {
-    return 'Le téléphone attend votre autorisation : déverrouillez-le et touchez « Autoriser » dans la fenêtre '
-        '« Autoriser le débogage USB ».';
+    return 'Sur le téléphone, touchez « Autoriser ».';
   }
   if (all.contains('could not find') && all.contains('adb device')) {
-    return 'Le téléphone n\'est plus joignable. Vérifiez le câble ou la connexion Wi-Fi.';
+    return 'Le téléphone n\'est plus joignable : vérifiez le câble ou le Wi-Fi.';
   }
   if (all.contains('inject_events')) {
-    return 'Le téléphone refuse d\'être contrôlé depuis le PC. Vérifiez les options de développement.';
+    return 'Le téléphone refuse les clics : vérifiez les options de développement.';
   }
   if (errors.isEmpty) return 'L\'affichage n\'a pas pu démarrer.';
   return 'L\'affichage n\'a pas pu démarrer : ${errors.first}';

@@ -218,7 +218,7 @@ void main() {
 
     test('les réglages choisis sont transmis à scrcpy', () async {
       controller = await create(
-        prefs: {'autoStart': false, 'quality': 'smooth', 'fps': 30, 'audio': false, 'keyboard': 'physical'},
+        prefs: {'autoStart': false, 'quality': 'smooth', 'audio': false, 'keyboard': 'physical'},
       );
       controller.start();
       adb.setDevices(_wifiLine);
@@ -230,7 +230,7 @@ void main() {
           '--serial=192.168.1.20:5555',
           '--video-bit-rate=4M',
           '--max-size=1024',
-          '--max-fps=30',
+          '--max-fps=60',
           '--no-audio',
           '--keyboard=uhid',
         ]),

@@ -133,6 +133,9 @@ jobs:
             « Windows a protégé votre ordinateur » car l'application n'est pas signée : cliquez sur
             « Informations complémentaires » puis « Exécuter quand même ».
 
+            **Sur le téléphone** : rien à installer. Activez une fois le débogage USB (le mode
+            d'emploi est dans l'application, bouton « ? »).
+
             `sphone-windows.zip` est la version portable : décompressez-la et lancez `sphone.exe`.
 
             Contient scrcpy et adb (licence Apache 2.0).
